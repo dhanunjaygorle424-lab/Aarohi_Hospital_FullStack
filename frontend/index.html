@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hospital Diagnostics</title>
+  <link rel="stylesheet" href="./styles.css?v=20261223b">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0d9488"/><path d="M22 18V9c0-3 2-4 5-4s5 2 5 5v8M26 5V3M30 6l2-3M22 7l-2-3M17 18v-7h-4v7" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 16c-3-3-7-2-9 2-3 5-1 11 3 17 2 3 5 6 8 6 4-1 8-5 10-10 3-6 2-11-1-13-2-2-5-2-7 0l-1-4Z" fill="#f3b6ae" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><path d="M22 17c-1 4 0 8 3 11m2-11c1 4 0 7-2 11m0 0c-2 3-2 6-2 9m2-9c3 0 5-2 6-5M15 22c2 0 4 1 5 3" fill="none" stroke="#a64f50" stroke-width="1.6" stroke-linecap="round"/></svg><span>Royal Victoria<small>HOSPITAL DIAGNOSTICS</small></span></div>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="sidebar-nav">
+      <button class="side-link active" data-view="out" type="button">▦ &nbsp; Overview</button>
+      <button class="side-link" data-view="diag" type="button">✚ &nbsp; Diagnostics</button>
+      <button class="side-link" data-view="patients" type="button">♙ &nbsp; Patient records</button>
+      <button class="side-link" data-view="events" type="button">▤ &nbsp; Hospital events</button>
+    </nav>
+    <div class="sidebar-note">Clinical administration<br><small>Local demonstration</small></div>
+  </aside>
+
+  <main class="dashboard">
+    <header class="topbar">
+      <div class="hospital-name">Royal Victoria Hospital</div>
+      <div class="top-actions">
+        <button id="diagTab" aria-selected="false" type="button" class="top-button">＋ Add test result</button>
+        <span class="avatar-button" aria-label="Administrator">AD</span>
+      </div>
+    </header>
+
+    <section class="welcome-panel">
+      <div>
+        <p class="date-line"></p>
+        <h1>Hospital overview</h1>
+        <p class="welcome-subtitle">
+          <strong id="welcomePatients">Patient data unavailable</strong> · Diagnostics and outcomes
+        </p>
+      </div>
+      <div class="welcome-art" aria-hidden="true">
+        <div class="art-sun"></div>
+        <div class="art-building"></div>
+        <div class="art-hill"></div>
+      </div>
+    </section>
+
+    <nav class="view-tabs">
+      <button id="outTab" aria-selected="true" type="button">Overview</button>
+      <button type="button" id="addTab">Add test result</button>
+    </nav>
+
+    <p id="message" role="status"></p>
+
+    <div id="diagnostics" hidden>
+      <section>
+        <h2>Add health test result</h2>
+        <form id="testForm">
+          <label>Patient ID
+            <input name="id" type="number" min="1" required>
+          </label>
+          <label>Patient name
+            <input name="name" maxlength="255" required>
+          </label>
+          <label>Category
+            <select name="organ" class="categories"></select>
+          </label>
+          <label>Test name
+            <input name="test" maxlength="255" required>
+          </label>
+          <label>Test value
+            <input name="value" type="number" step="any" required>
+          </label>
+          <label>Normal min
+            <input name="min" type="number" step="any" required>
+          </label>
+          <label>Normal max
+            <input name="max" type="number" step="any" required>
+          </label>
+          <button>Save test result</button>
+        </form>
+      </section>
+    </div>
+
+    <div id="outcomes">
+      
+
+      <section>
+        <h2>Hospital summary</h2>
+        <div class="cards" id="metrics"></div>
+      </section>
+
+      <section aria-labelledby="outcomeHeading">
+        <h2 id="outcomeHeading">Patient outcomes — recorded events</h2>
+        <p class="muted">Success, failure and death events across all categories. Saved is included in Success; the API does not record a separate saved count.</p>
+        <div id="outcomeChart" class="outcome-chart" aria-live="polite">Waiting for hospital event data…</div>
+        <p id="outcomeNote" class="muted">Counts are events, not unique patients.</p>
+      </section>
+      <section>
+        <h2>Normal-range results by category</h2>
+        <p class="muted">Percentage of recorded test results within their configured normal range. This summary is not a diagnosis.</p>
+        <div class="chart" id="chart"></div>
+        <p id="chartNote" class="muted"></p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Tests</th>
+                <th>Normal</th>
+                <th>Abnormal</th>
+                <th>Normal-range %</th>
+              </tr>
+            </thead>
+            <tbody id="categoryRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="eventsSection">
+        <h2>Hospital event summary</h2>
+        <p class="muted">Counts of recorded events, not unique patients or inferred clinical outcomes.</p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Admit</th>
+                <th>Operation</th>
+                <th>Success</th>
+                <th>Fail</th>
+                <th>Death</th>
+              </tr>
+            </thead>
+            <tbody id="eventRows"></tbody>
+          </table>
+        </div>
+
+        <h3>Record hospital event</h3>
+        <form id="eventForm">
+          <label>Patient ID
+            <select name="patientId" id="eventPatient" required></select>
+          </label>
+          <label>Category
+            <select name="category" class="categories"></select>
+          </label>
+          <label>Event type
+            <select name="eventType">
+              <option>Admit</option>
+              <option>Operation</option>
+              <option>Success</option>
+              <option>Fail</option>
+              <option>Death</option>
+            </select>
+          </label>
+          <button>Save event</button>
+        </form>
+      </section>
+    </div>
+
+    <section id="patientsSection">
+      <h2>Patient records</h2>
+      <h3>Patient summary</h3>
+      <label>Search by patient name or ID
+        <input id="patientSearch" type="search" placeholder="Search patients">
+      </label>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient ID</th>
+              <th>Name</th>
+              <th>Tests</th>
+              <th>Normal</th>
+              <th>Abnormal</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="patientRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <dialog id="report">
+      <h2 id="reportTitle">Patient report</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Test</th>
+              <th>Value</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="reportRows"></tbody>
+        </table>
+      </div>
+      <button id="closeReport">Close</button>
+    </dialog>
+
+    <footer>MySQL-backed demonstration · Use fictional patient data · Not a clinical decision system</footer>
+  </main>
+
+  <script src="./app.js?v=20261223c" defer></script>
+</body>
+</html>
