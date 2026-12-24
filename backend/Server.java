@@ -11,7 +11,7 @@ import java.util.Set;
 public class Server {
     public static void main(String[] args) throws IOException, SQLException {
         Database.initialize();
-        HttpServer s = HttpServer.create(new InetSocketAddress("localhost", 8080), 0);
+        HttpServer s = HttpServer.create(new InetSocketAddress(System.getenv().containsKey("PORT") ? "0.0.0.0" : "localhost", Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"))), 0);
         s.createContext("/api/results", new ResultsApi()::handle);
         s.createContext("/api/events", new EventsApi()::handle);
         s.createContext("/api/health-summary", new HealthSummaryApi()::handle);
